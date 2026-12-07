@@ -284,6 +284,11 @@
     body.customer-mode #btnExportImageMap{
       display:none !important;
     }
+    /* 엑셀·PDF 버튼은 숨김 (기능은 남겨 둠) */
+    #btnExcel,
+    #btnPrint{
+      display:none !important;
+    }
 
     .summaryBlock{
       display:flex;
@@ -1026,13 +1031,19 @@
       chairFabricGarden: "10) chair fabric (garden)",
       bouquet: "11) bouquet",
       bouquetComposition: "bouquet composition",
-      eventTicket: "12) event ticket",
-      soundDirection: "13) sound direction",
-      flowerDirection: "14) flower direction",
-      detailedInquiries: "15) detailed inquiries",
+      photo: "12) photo & video",
+      photoNote: "photo & video request",
+      eventTicket: "13) event ticket",
+      soundDirection: "14) sound direction",
+      flowerDirection: "15) flower direction",
+      detailedInquiries: "16) detailed inquiries",
       lunch: "12pm l 10:30 - 13:30",
       dinner: "6pm l 16:30 - 19:30",
       values: {
+        photo_none: "none",
+        photo_only: "photo",
+        video_only: "video",
+        photo_video: "photo + video",
         ground: "ground",
         rattan: "rattan",
         curtain: "curtain",
@@ -1072,13 +1083,19 @@ stripe: "stripe",
       chairFabricGarden: "10) 의자 패브릭 (가든)",
       bouquet: "11) 부케",
       bouquetComposition: "부케 구성",
-      eventTicket: "12) 이벤트 티켓",
-      soundDirection: "13) 사운드 디렉션",
-      flowerDirection: "14) 플라워 디렉션",
-      detailedInquiries: "15) 상세 문의",
+      photo: "12) 촬영",
+      photoNote: "촬영 요청사항",
+      eventTicket: "13) 이벤트 티켓",
+      soundDirection: "14) 사운드 디렉션",
+      flowerDirection: "15) 플라워 디렉션",
+      detailedInquiries: "16) 상세 문의",
       lunch: "낮 12시 l 10:30 - 13:30",
       dinner: "저녁 6시 l 16:30 - 19:30",
       values: {
+        photo_none: "없음",
+        photo_only: "사진",
+        video_only: "영상",
+        photo_video: "사진 + 영상",
         ground: "그라운드",
         rattan: "라탄",
         curtain: "커튼",
@@ -1147,6 +1164,7 @@ stripe: "스트라이프",
       table_deco: lang.tableFabricSquare,
       chair_color: lang.chairFabricGarden,
       bouquet: lang.bouquet,
+      photo: lang.photo,
       ticket: lang.eventTicket,
       request_note: lang.request
     };
@@ -1167,6 +1185,7 @@ stripe: "스트라이프",
   function getPlaceholderImageSlotDesc(){ return state.uiLang === "ko" ? "관리자에서 이미지 url 연결" : "connect image url in admin"; }
   function getStepNoteSquareTable(){ return state.uiLang === "ko" ? "* 스퀘어 테이블(논가든)에 적용됩니다." : "* applies to square tables (non-garden)."; }
   function getBouquetPlaceholder(){ return state.uiLang === "ko" ? "부케 구성을 작성하세요 (영문)" : "write bouquet composition (english)"; }
+  function getPhotoPlaceholder(){ return state.uiLang === "ko" ? "촬영 요청사항을 작성하세요 (영문)" : "write photo & video request (english)"; }
   function getRequestPlaceholder(){ return state.uiLang === "ko" ? "추가 요청사항을 작성하세요" : "write additional request"; }
   function getNamesTitle(){ return state.uiLang === "ko" ? "이름" : "names"; }
   function getLunchDinnerTitle(){ return state.uiLang === "ko" ? "런치 / 디너" : "lunch / dinner"; }
@@ -1200,6 +1219,8 @@ stripe: "스트라이프",
       [lang.chairFabricGarden, translateDisplay(state.chairFabricColor)],
       [lang.bouquet, translateDisplay(state.bouquet)],
       ...(state.bouquet === "o" ? [[lang.bouquetComposition, asDisplay(state.bouquetComposition)]] : []),
+      [lang.photo, translateDisplay(state.photo)],
+      ...(state.photo && state.photo !== "photo_none" ? [[lang.photoNote, asDisplay(state.photoNote)]] : []),
       [lang.eventTicket, translateDisplay(state.eventTicket)],
       [lang.soundDirection, FIXED_13],
       [lang.flowerDirection, FIXED_14],
@@ -1277,6 +1298,8 @@ stripe: "스트라이프",
     chairFabricColor: [],
     bouquet: "",
     bouquetComposition: "",
+    photo: "",
+    photoNote: "",
     eventTicket: "",
     requestNote: "",
     optionImages: {},
@@ -1307,7 +1330,8 @@ stripe: "스트라이프",
     { key: "table_deco", title: "9) table fabric (square table)" },
     { key: "chair_color", title: "10) chair fabric (garden)" },
     { key: "bouquet", title: "11) bouquet" },
-    { key: "ticket", title: "12) event ticket" },
+    { key: "photo", title: "12) photo & video" },
+    { key: "ticket", title: "13) event ticket" },
     { key: "request_note", title: "request" },
   ];
 
@@ -1782,6 +1806,31 @@ stripe: "스트라이프",
       return;
     }
 
+    if(key === "photo"){
+      body.appendChild(renderOptionImageGrid({
+        title: getStepTitleByKey("photo"),
+        hintRight: getSelectText(),
+        stateKey: "photo",
+        value: state.photo,
+        options: [
+          { tag:"none", val:"photo_none" },
+          { tag:"photo", val:"photo_only" },
+          { tag:"video", val:"video_only" },
+          { tag:"photo + video", val:"photo_video" }
+        ],
+        multi:false
+      }));
+
+      if(state.photo && state.photo !== "photo_none"){
+        body.appendChild(renderTextarea({
+          label:getLangPack().photoNote,
+          stateKey:"photoNote",
+          placeholder:getPhotoPlaceholder()
+        }));
+      }
+      return;
+    }
+
     if(key === "ticket"){
       body.appendChild(renderOptionImageGrid({
         title: getStepTitleByKey("ticket"),
@@ -1843,6 +1892,8 @@ stripe: "스트라이프",
 
       <div class="tag muted"><b>${escapeHtml(lang.bouquet)}</b>: ${escapeHtml(translateDisplay(state.bouquet))}</div>
       ${state.bouquet === "o" ? `<div class="tag muted"><b>${escapeHtml(lang.bouquetComposition)}</b>: ${escapeHtml(asDisplay(state.bouquetComposition))}</div>` : ""}
+      <div class="tag muted"><b>${escapeHtml(lang.photo)}</b>: ${escapeHtml(translateDisplay(state.photo))}</div>
+      ${state.photo && state.photo !== "photo_none" ? `<div class="tag muted"><b>${escapeHtml(lang.photoNote)}</b>: ${escapeHtml(asDisplay(state.photoNote))}</div>` : ""}
       <div class="tag muted"><b>${escapeHtml(lang.eventTicket)}</b>: ${escapeHtml(translateDisplay(state.eventTicket))}</div>
 
       <div class="hr"></div>
@@ -1915,10 +1966,12 @@ stripe: "스트라이프",
       ["10) chair fabric (garden)", asDisplay(state.chairFabricColor)],
       ["11) bouquet", asDisplay(state.bouquet)],
       ...(state.bouquet === "o" ? [["bouquet composition", asDisplay(state.bouquetComposition)]] : []),
-      ["12) event ticket", asDisplay(state.eventTicket)],
-      ["13) sound direction", FIXED_13],
-      ["14) flower direction", FIXED_14],
-      ["15) detailed inquiries", FIXED_15],
+      ["12) photo & video", I18N.en.values[state.photo] || "-"],
+      ...(state.photo && state.photo !== "photo_none" ? [["photo & video request", asDisplay(state.photoNote)]] : []),
+      ["13) event ticket", asDisplay(state.eventTicket)],
+      ["14) sound direction", FIXED_13],
+      ["15) flower direction", FIXED_14],
+      ["16) detailed inquiries", FIXED_15],
     ];
   }
 
@@ -2078,10 +2131,12 @@ stripe: "스트라이프",
       "10) chair fabric (garden)",
       "11) bouquet",
       "bouquet composition",
-      "12) event ticket",
-      "13) sound direction",
-      "14) flower direction",
-      "15) detailed inquiries",
+      "12) photo & video",
+      "photo & video request",
+      "13) event ticket",
+      "14) sound direction",
+      "15) flower direction",
+      "16) detailed inquiries",
       "request"
     ];
 
@@ -2101,6 +2156,8 @@ stripe: "스트라이프",
       asDisplay(state.chairFabricColor),
       asDisplay(state.bouquet),
       state.bouquet === "o" ? asDisplay(state.bouquetComposition) : "-",
+      I18N.en.values[state.photo] || "-",
+      state.photo && state.photo !== "photo_none" ? asDisplay(state.photoNote) : "-",
       asDisplay(state.eventTicket),
       FIXED_13,
       FIXED_14,
