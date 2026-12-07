@@ -613,7 +613,8 @@
       <button class="ghost" id="btnLoad">load</button>
       <button class="ghost" id="btnExportImageMap">export image map</button>
       <button class="ghost" id="btnExcel">excel download</button>
-      <button class="primary" id="btnPrint">pdf print</button>
+      <button class="ghost" id="btnPrint">pdf print</button>
+      <button class="primary" id="btnSubmit">완료 제출</button>
     </div>
   </div>
 </header>
@@ -725,6 +726,8 @@
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://upload-widget.cloudinary.com/latest/global/all.js"></script>
 <script src="./cloudinary.config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -2271,6 +2274,130 @@ stripe: "스트라이프",
     await waitForPdfImages();
     window.print();
   });
+
+  // ---- 완료 제출: 웨딩 시스템 비스포크 받기 창을 열고, 선택 내용 + PDF(1~2페이지 / 전체)를 넘긴다.
+  // 웨딩 시스템이 1~2페이지는 행사에 저장하고, 전체 PDF는 구글 드라이브 백업 폴더에 올린다.
+  const WEDDING_ORIGIN = "https://wedding.tiltedhannam.com";
+
+  // 한 장(요소)을 A4 폭에 맞춰 PDF에 넣는다. 길면 여러 페이지로 나눈다
+  function addCanvasPages(pdf, canvas, first){
+    const pageW = 210, pageH = 297;
+    const imgH = canvas.height * pageW / canvas.width;
+    const sliceH = Math.floor(canvas.width * pageH / pageW);
+    for(let y = 0, i = 0; y < canvas.height; y += sliceH, i++){
+      const part = document.createElement("canvas");
+      part.width = canvas.width;
+      part.height = Math.min(sliceH, canvas.height - y);
+      part.getContext("2d").drawImage(canvas, 0, -y);
+      if(!(first && i === 0)) pdf.addPage();
+      pdf.addImage(part.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, pageW, part.height * pageW / canvas.width);
+    }
+    return imgH;
+  }
+
+  async function buildSubmitPdfs(){
+    const sheet = byId("pdfSheet");
+    const refBox = byId("pdf_reference_box");
+    const imagesBox = byId("pdf_images_box");
+    const prev = sheet.getAttribute("style");
+    sheet.setAttribute("style", "display:block; position:absolute; left:-10000px; top:0; width:210mm; background:#fff;");
+    const shot = (el) => html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+    try{
+      // 1페이지: 기본 정보·선택 옵션·요청사항 (참고사항·이미지는 잠시 숨김)
+      const imagesDisplay = imagesBox.style.display;
+      refBox.style.display = "none";
+      imagesBox.style.display = "none";
+      const main = await shot(sheet);
+      refBox.style.display = "block";
+      imagesBox.style.display = imagesDisplay;
+      // 2페이지: 참고사항, 그 뒤: 선택 옵션 이미지
+      const ref = await shot(refBox);
+      const imagePages = [];
+      for(const el of Array.from(imagesBox.querySelectorAll(".pdfImagePage"))) imagePages.push(await shot(el));
+
+      const { jsPDF } = window.jspdf;
+      const summary = new jsPDF({ unit: "mm", format: "a4" });
+      addCanvasPages(summary, main, true);
+      addCanvasPages(summary, ref, false);
+      const full = new jsPDF({ unit: "mm", format: "a4" });
+      addCanvasPages(full, main, true);
+      addCanvasPages(full, ref, false);
+      imagePages.forEach((c) => addCanvasPages(full, c, false));
+      return { summary: summary.output("blob"), full: full.output("blob") };
+    }finally{
+      if(prev === null) sheet.removeAttribute("style"); else sheet.setAttribute("style", prev);
+    }
+  }
+
+  async function submitToWedding(){
+    const btn = byId("btnSubmit");
+    if(!state.weddingDate || !state.groomName || !state.brideName){
+      alert("예식일과 신랑·신부 이름을 먼저 입력해 주세요.");
+      return;
+    }
+    if(typeof html2canvas === "undefined" || !window.jspdf){
+      alert("PDF 도구를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
+      return;
+    }
+    // 팝업 차단을 피하려고 클릭하자마자 창을 연다
+    const win = window.open(`${WEDDING_ORIGIN}/admin/bespoke/submit`, "tilted-bespoke-submit");
+    if(!win){
+      alert("팝업이 차단되었습니다. 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요.");
+      return;
+    }
+    // 받기 창이 '준비됨'을 먼저 보낼 수 있어서, 창을 열자마자 기다리기 시작한다
+    let onReady;
+    const ready = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { window.removeEventListener("message", onReady); reject(new Error("웨딩 시스템 창이 응답하지 않습니다. 로그인했는지 확인하고 다시 눌러 주세요.")); }, 180000);
+      onReady = (e) => {
+        if(e.origin !== WEDDING_ORIGIN || e.source !== win || e.data?.type !== "tilted-bespoke-ready") return;
+        clearTimeout(timer);
+        window.removeEventListener("message", onReady);
+        resolve();
+      };
+      window.addEventListener("message", onReady);
+    });
+    ready.catch(() => {});
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "PDF 만드는 중…";
+    const prevLang = state.uiLang;
+    try{
+      // 웨딩 시스템은 영문 항목명으로 읽으므로 영문으로 만든다
+      state.uiLang = "en";
+      fillPDF();
+      await waitForPdfImages();
+      const basic = [["wedding date", state.weddingDate], ["time", getSummaryTimeLabel()], ["groom l bride", `${state.groomName} l ${state.brideName}`]];
+      const payload = {
+        type: "tilted-bespoke-submit",
+        date: state.weddingDate,
+        time: getSummaryTimeLabel(),
+        groom: state.groomName,
+        bride: state.brideName,
+        basic: basic.map(([label, value]) => ({ label, value: asDisplay(value) })),
+        selections: buildSelectionRowsForPdf().map(([label, value]) => ({ label, value: asDisplay(value) })),
+        request: state.requestNote || "",
+        ...(await buildSubmitPdfs()),
+      };
+      btn.textContent = "웨딩 시스템 기다리는 중…";
+      await ready;
+      win.postMessage(payload, WEDDING_ORIGIN);
+      btn.textContent = "웨딩 시스템에서 저장하세요";
+    }catch(err){
+      window.removeEventListener("message", onReady);
+      alert(err?.message || String(err));
+      btn.textContent = label;
+    }finally{
+      state.uiLang = prevLang;
+      render();
+      btn.disabled = false;
+    }
+  }
+
+  window.addEventListener("message", (e) => {
+    if(e.origin === WEDDING_ORIGIN && e.data?.type === "tilted-bespoke-done") byId("btnSubmit").textContent = "제출 완료 ✓";
+  });
+  byId("btnSubmit").addEventListener("click", submitToWedding);
 
   loadRemoteImageMap().finally(() => {
     initFirebaseRealtimeImages();
