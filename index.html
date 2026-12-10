@@ -277,6 +277,7 @@
       position:absolute; right:8px; bottom:8px; z-index:2;
       background:rgba(0,0,0,.55); color:#fff; font-size:11px; padding:2px 8px; border-radius:999px;
     }
+    .optPlaceholder.optPrice{ color:var(--fg); font-size:20px; font-weight:900; }
     .optPlaceholder{
       position:absolute; inset:0;
       display:flex; align-items:center; justify-content:center;
@@ -1207,7 +1208,6 @@ stripe: "스트라이프",
   function getStepNoteSquareTable(){ return state.uiLang === "ko" ? "* 스퀘어 테이블(논가든)에 적용됩니다." : "* applies to square tables (non-garden)."; }
   function getStepNoteBloomFruits(){ return state.uiLang === "ko" ? "과일과 대형 플라워 오브제를 활용한 풍성하고 예술적인 공간 연출\n* 로드 빅 플라워 + 과일 장식 (야외 테이블 센터피스 · 드링크바 · 디저트바)" : "A lush, artistic space styled with fruit and large floral objects\n* road big flowers + fruit styling (outdoor table centerpiece · drink bar · dessert bar)"; }
   function getBouquetPlaceholder(){ return state.uiLang === "ko" ? "부케 구성을 작성하세요 (영문)" : "write bouquet composition (english)"; }
-  function getPhotoPlaceholder(){ return state.uiLang === "ko" ? "촬영 요청사항을 작성하세요 (영문)" : "write photo & video request (english)"; }
   function getRequestPlaceholder(){ return state.uiLang === "ko" ? "추가 요청사항을 작성하세요" : "write additional request"; }
   function getNamesTitle(){ return state.uiLang === "ko" ? "이름" : "names"; }
   function getLunchDinnerTitle(){ return state.uiLang === "ko" ? "런치 / 디너" : "lunch / dinner"; }
@@ -1448,7 +1448,14 @@ stripe: "스트라이프",
 
       // 두 번째 사진이 있으면 첫 사진 아래에 한 장 더 보여 준다 (예: bloomFruits|o|2)
       const src2 = normalizeDisplayImageUrl(getOptionImageSrc(k + "|2"));
-      if(src){
+      if(o.price){
+        // 사진 대신 금액을 보여 준다 (촬영)
+        const pr = document.createElement("div");
+        pr.className = "optPlaceholder optPrice";
+        pr.textContent = o.price;
+        canvas.style.background = "#fff";
+        canvas.appendChild(pr);
+      } else if(src){
         const img = document.createElement("img");
         img.src = src;
         canvas.appendChild(img);
@@ -1891,21 +1898,13 @@ stripe: "스트라이프",
         stateKey: "photo",
         value: state.photo,
         options: [
-          { tag:"none", val:"photo_none" },
-          { tag:"photo", val:"photo_only" },
-          { tag:"video", val:"video_only" },
-          { tag:"photo + video", val:"photo_video" }
+          { tag:"none", val:"photo_none", price:"-" },
+          { tag:"photo", val:"photo_only", price:"+4,000,000" },
+          { tag:"video", val:"video_only", price:"+5,000,000" },
+          { tag:"photo + video", val:"photo_video", price:"+9,000,000" }
         ],
         multi:false
       }));
-
-      if(state.photo && state.photo !== "photo_none"){
-        body.appendChild(renderTextarea({
-          label:getLangPack().photoNote,
-          stateKey:"photoNote",
-          placeholder:getPhotoPlaceholder()
-        }));
-      }
       return;
     }
 
