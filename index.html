@@ -1428,6 +1428,8 @@ stripe: "스트라이프",
       const k = optImgKey(stateKey, o.val);
       const src = normalizeDisplayImageUrl(getOptionImageSrc(k));
 
+      // 두 번째 사진이 있으면 첫 사진 아래에 한 장 더 보여 준다 (예: bloomFruits|o|2)
+      const src2 = normalizeDisplayImageUrl(getOptionImageSrc(k + "|2"));
       if(src){
         const img = document.createElement("img");
         img.src = src;
@@ -1440,6 +1442,15 @@ stripe: "스트라이프",
           <div>${escapeHtml(getPlaceholderImageSlotDesc())}</div>
         </div>`;
         canvas.appendChild(ph);
+      }
+
+      let canvas2 = null;
+      if(src2){
+        canvas2 = document.createElement("div");
+        canvas2.className = "optCanvas";
+        const img2 = document.createElement("img");
+        img2.src = src2;
+        canvas2.appendChild(img2);
       }
 
       const tools = document.createElement("div");
@@ -1503,6 +1514,7 @@ stripe: "스트라이프",
 
       card.appendChild(head);
       card.appendChild(canvas);
+      if(canvas2) card.appendChild(canvas2);
       card.appendChild(tools);
       grid.appendChild(card);
     });
