@@ -1023,16 +1023,16 @@
       roadType: "2) road type",
       whiteSatinRoad: "3) white satin road",
       flowerRoad: "4) flower road",
-      bloomFruits: "5) Grand Botanical Styling",
-      archType: "6) arch type",
-      archFabricType: "7) arch fabric type",
-      archFabricColor: "8) arch fabric color",
-      tableTypeGarden: "9) table type (garden)",
-      tableFabricSquare: "10) table fabric (square table)",
-      chairFabricGarden: "11) chair fabric (garden)",
-      bouquet: "12) bouquet",
+      bloomFruits: "13) Grand Botanical Styling",
+      archType: "5) arch type",
+      archFabricType: "6) arch fabric type",
+      archFabricColor: "7) arch fabric color",
+      tableTypeGarden: "8) table type (garden)",
+      tableFabricSquare: "9) table fabric (square table)",
+      chairFabricGarden: "10) chair fabric (garden)",
+      bouquet: "11) bouquet",
       bouquetComposition: "bouquet composition",
-      photo: "13) photo & video",
+      photo: "12) photo & video",
       photoNote: "photo & video request",
       eventTicket: "14) event ticket",
       soundDirection: "15) sound direction",
@@ -1076,16 +1076,16 @@ stripe: "stripe",
       roadType: "2) 로드 타입",
       whiteSatinRoad: "3) 화이트 새틴 로드",
       flowerRoad: "4) 플라워 로드",
-      bloomFruits: "5) Grand Botanical Styling",
-      archType: "6) 아치 타입",
-      archFabricType: "7) 아치 패브릭 타입",
-      archFabricColor: "8) 아치 패브릭 컬러",
-      tableTypeGarden: "9) 테이블 타입 (가든)",
-      tableFabricSquare: "10) 테이블 패브릭 (스퀘어 테이블)",
-      chairFabricGarden: "11) 의자 패브릭 (가든)",
-      bouquet: "12) 부케",
+      bloomFruits: "13) Grand Botanical Styling",
+      archType: "5) 아치 타입",
+      archFabricType: "6) 아치 패브릭 타입",
+      archFabricColor: "7) 아치 패브릭 컬러",
+      tableTypeGarden: "8) 테이블 타입 (가든)",
+      tableFabricSquare: "9) 테이블 패브릭 (스퀘어 테이블)",
+      chairFabricGarden: "10) 의자 패브릭 (가든)",
+      bouquet: "11) 부케",
       bouquetComposition: "부케 구성",
-      photo: "13) 촬영",
+      photo: "12) 촬영",
       photoNote: "촬영 요청사항",
       eventTicket: "14) 이벤트 티켓",
       soundDirection: "15) 사운드 디렉션",
@@ -1187,7 +1187,7 @@ stripe: "스트라이프",
   function getPlaceholderImageSlotTitle(){ return state.uiLang === "ko" ? "이미지 슬롯" : "image slot"; }
   function getPlaceholderImageSlotDesc(){ return state.uiLang === "ko" ? "관리자에서 이미지 url 연결" : "connect image url in admin"; }
   function getStepNoteSquareTable(){ return state.uiLang === "ko" ? "* 스퀘어 테이블(논가든)에 적용됩니다." : "* applies to square tables (non-garden)."; }
-  function getStepNoteBloomFruits(){ return state.uiLang === "ko" ? "* 과일과 대형 플라워 오브제를 활용한 풍성하고 예술적인 공간 연출" : "* A lush, artistic space styled with fruit and large floral objects"; }
+  function getStepNoteBloomFruits(){ return state.uiLang === "ko" ? "과일과 대형 플라워 오브제를 활용한 풍성하고 예술적인 공간 연출\n* 로드 빅 플라워 + 과일 장식 (야외 테이블 센터피스 · 드링크바 · 디저트바)" : "A lush, artistic space styled with fruit and large floral objects\n* road big flowers + fruit styling (outdoor table centerpiece · drink bar · dessert bar)"; }
   function getBouquetPlaceholder(){ return state.uiLang === "ko" ? "부케 구성을 작성하세요 (영문)" : "write bouquet composition (english)"; }
   function getPhotoPlaceholder(){ return state.uiLang === "ko" ? "촬영 요청사항을 작성하세요 (영문)" : "write photo & video request (english)"; }
   function getRequestPlaceholder(){ return state.uiLang === "ko" ? "추가 요청사항을 작성하세요" : "write additional request"; }
@@ -1215,7 +1215,6 @@ stripe: "스트라이프",
       [lang.roadType, translateDisplay(state.virginType)],
       [lang.whiteSatinRoad, translateDisplay(state.whiteRoad)],
       [lang.flowerRoad, translateDisplay(state.flowerRoad)],
-      [lang.bloomFruits, translateDisplay(state.bloomFruits)],
       [lang.archType, getArchPlacementSymbol(state.archPlacement)],
       [lang.archFabricType, translateDisplay(state.archFabricType)],
       [lang.archFabricColor, translateDisplay(state.fabricColor)],
@@ -1226,6 +1225,7 @@ stripe: "스트라이프",
       ...(state.bouquet === "o" ? [[lang.bouquetComposition, asDisplay(state.bouquetComposition)]] : []),
       [lang.photo, translateDisplay(state.photo)],
       ...(state.photo && state.photo !== "photo_none" ? [[lang.photoNote, asDisplay(state.photoNote)]] : []),
+      [lang.bloomFruits, translateDisplay(state.bloomFruits)],
       [lang.eventTicket, translateDisplay(state.eventTicket)],
       [lang.soundDirection, FIXED_13],
       [lang.flowerDirection, FIXED_14],
@@ -1329,15 +1329,15 @@ stripe: "스트라이프",
     { key: "road_type", title: "2) road type" },
     { key: "white_satin", title: "3) white satin road" },
     { key: "flower_road", title: "4) flower road" },
-    { key: "bloom_fruits", title: "5) Grand Botanical Styling" },
-    { key: "arch_type", title: "6) arch type" },
-    { key: "arch_fabric_type", title: "7) arch fabric type" },
-    { key: "color", title: "8) arch fabric color" },
-    { key: "garden_shape", title: "9) table type (garden)" },
-    { key: "table_deco", title: "10) table fabric (square table)" },
-    { key: "chair_color", title: "11) chair fabric (garden)" },
-    { key: "bouquet", title: "12) bouquet" },
-    { key: "photo", title: "13) photo & video" },
+    { key: "arch_type", title: "5) arch type" },
+    { key: "arch_fabric_type", title: "6) arch fabric type" },
+    { key: "color", title: "7) arch fabric color" },
+    { key: "garden_shape", title: "8) table type (garden)" },
+    { key: "table_deco", title: "9) table fabric (square table)" },
+    { key: "chair_color", title: "10) chair fabric (garden)" },
+    { key: "bouquet", title: "11) bouquet" },
+    { key: "photo", title: "12) photo & video" },
+    { key: "bloom_fruits", title: "13) Grand Botanical Styling" },
     { key: "ticket", title: "14) event ticket" },
     { key: "request_note", title: "request" },
   ];
@@ -1689,6 +1689,7 @@ stripe: "스트라이프",
       const n = document.createElement("div");
       n.className = "note";
       n.textContent = getStepNoteBloomFruits();
+      n.style.whiteSpace = "pre-line";
       body.appendChild(n);
       return;
     }
@@ -1907,7 +1908,6 @@ stripe: "스트라이프",
       <div class="tag muted"><b>${escapeHtml(lang.roadType)}</b>: ${escapeHtml(translateDisplay(state.virginType))}</div>
       <div class="tag muted"><b>${escapeHtml(lang.whiteSatinRoad)}</b>: ${escapeHtml(translateDisplay(state.whiteRoad))}</div>
       <div class="tag muted"><b>${escapeHtml(lang.flowerRoad)}</b>: ${escapeHtml(translateDisplay(state.flowerRoad))}</div>
-      <div class="tag muted"><b>${escapeHtml(lang.bloomFruits)}</b>: ${escapeHtml(translateDisplay(state.bloomFruits))}</div>
 
       <div class="tag muted"><b>${escapeHtml(lang.archType)}</b>: ${escapeHtml(getArchPlacementSymbol(state.archPlacement))}</div>
       <div class="tag muted"><b>${escapeHtml(lang.archFabricType)}</b>: ${escapeHtml(translateDisplay(state.archFabricType))}</div>
@@ -1922,6 +1922,7 @@ stripe: "스트라이프",
       ${state.bouquet === "o" ? `<div class="tag muted"><b>${escapeHtml(lang.bouquetComposition)}</b>: ${escapeHtml(asDisplay(state.bouquetComposition))}</div>` : ""}
       <div class="tag muted"><b>${escapeHtml(lang.photo)}</b>: ${escapeHtml(translateDisplay(state.photo))}</div>
       ${state.photo && state.photo !== "photo_none" ? `<div class="tag muted"><b>${escapeHtml(lang.photoNote)}</b>: ${escapeHtml(asDisplay(state.photoNote))}</div>` : ""}
+      <div class="tag muted"><b>${escapeHtml(lang.bloomFruits)}</b>: ${escapeHtml(translateDisplay(state.bloomFruits))}</div>
       <div class="tag muted"><b>${escapeHtml(lang.eventTicket)}</b>: ${escapeHtml(translateDisplay(state.eventTicket))}</div>
 
       <div class="hr"></div>
@@ -1986,17 +1987,17 @@ stripe: "스트라이프",
       ["2) road type", asDisplay(state.virginType)],
       ["3) white satin road", asDisplay(state.whiteRoad)],
       ["4) flower road", asDisplay(state.flowerRoad)],
-      ["5) Grand Botanical Styling", asDisplay(state.bloomFruits)],
-      ["6) arch type", getArchPlacementSymbol(state.archPlacement)],
-      ["7) arch fabric type", asDisplay(state.archFabricType)],
-      ["8) arch fabric color", asDisplay(state.fabricColor)],
-      ["9) table type (garden)", asDisplay(state.gardenTableShape)],
-      ["10) table fabric (square table)", asDisplay(state.tableDeco)],
-      ["11) chair fabric (garden)", asDisplay(state.chairFabricColor)],
-      ["12) bouquet", asDisplay(state.bouquet)],
+      ["5) arch type", getArchPlacementSymbol(state.archPlacement)],
+      ["6) arch fabric type", asDisplay(state.archFabricType)],
+      ["7) arch fabric color", asDisplay(state.fabricColor)],
+      ["8) table type (garden)", asDisplay(state.gardenTableShape)],
+      ["9) table fabric (square table)", asDisplay(state.tableDeco)],
+      ["10) chair fabric (garden)", asDisplay(state.chairFabricColor)],
+      ["11) bouquet", asDisplay(state.bouquet)],
       ...(state.bouquet === "o" ? [["bouquet composition", asDisplay(state.bouquetComposition)]] : []),
-      ["13) photo & video", I18N.en.values[state.photo] || "-"],
+      ["12) photo & video", I18N.en.values[state.photo] || "-"],
       ...(state.photo && state.photo !== "photo_none" ? [["photo & video request", asDisplay(state.photoNote)]] : []),
+      ["13) Grand Botanical Styling", asDisplay(state.bloomFruits)],
       ["14) event ticket", asDisplay(state.eventTicket)],
       ["15) sound direction", FIXED_13],
       ["16) flower direction", FIXED_14],
@@ -2033,7 +2034,6 @@ stripe: "스트라이프",
     addSingle(lang.roadType, "virginType", state.virginType, translateDisplay(state.virginType));
     addSingle(lang.whiteSatinRoad, "whiteRoad", state.whiteRoad, translateDisplay(state.whiteRoad));
     addSingle(lang.flowerRoad, "flowerRoad", state.flowerRoad, translateDisplay(state.flowerRoad));
-    addSingle(lang.bloomFruits, "bloomFruits", state.bloomFruits, translateDisplay(state.bloomFruits));
     addSingle(lang.archType, "archPlacement", state.archPlacement, getArchPlacementSymbol(state.archPlacement));
     addSingle(lang.archFabricType, "archFabricType", state.archFabricType, translateDisplay(state.archFabricType));
     addMulti(lang.archFabricColor, "fabricColor", state.fabricColor);
@@ -2041,6 +2041,7 @@ stripe: "스트라이프",
     addMulti(lang.tableFabricSquare, "tableDeco", state.tableDeco);
     addMulti(lang.chairFabricGarden, "chairFabricColor", state.chairFabricColor);
     addSingle(lang.bouquet, "bouquet", state.bouquet, translateDisplay(state.bouquet));
+    addSingle(lang.bloomFruits, "bloomFruits", state.bloomFruits, translateDisplay(state.bloomFruits));
     addSingle(lang.eventTicket, "eventTicket", state.eventTicket, translateDisplay(state.eventTicket));
 
     return entries;
@@ -2153,17 +2154,17 @@ stripe: "스트라이프",
       "2) road type",
       "3) white satin road",
       "4) flower road",
-      "5) Grand Botanical Styling",
-      "6) arch type",
-      "7) arch fabric type",
-      "8) arch fabric color",
-      "9) table type (garden)",
-      "10) table fabric (square table)",
-      "11) chair fabric (garden)",
-      "12) bouquet",
+      "5) arch type",
+      "6) arch fabric type",
+      "7) arch fabric color",
+      "8) table type (garden)",
+      "9) table fabric (square table)",
+      "10) chair fabric (garden)",
+      "11) bouquet",
       "bouquet composition",
-      "13) photo & video",
+      "12) photo & video",
       "photo & video request",
+      "13) Grand Botanical Styling",
       "14) event ticket",
       "15) sound direction",
       "16) flower direction",
@@ -2179,7 +2180,6 @@ stripe: "스트라이프",
       asDisplay(state.virginType),
       asDisplay(state.whiteRoad),
       asDisplay(state.flowerRoad),
-      asDisplay(state.bloomFruits),
       getArchPlacementSymbol(state.archPlacement),
       asDisplay(state.archFabricType),
       asDisplay(state.fabricColor),
@@ -2190,6 +2190,7 @@ stripe: "스트라이프",
       state.bouquet === "o" ? asDisplay(state.bouquetComposition) : "-",
       I18N.en.values[state.photo] || "-",
       state.photo && state.photo !== "photo_none" ? asDisplay(state.photoNote) : "-",
+      asDisplay(state.bloomFruits),
       asDisplay(state.eventTicket),
       FIXED_13,
       FIXED_14,
