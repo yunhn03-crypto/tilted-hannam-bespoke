@@ -259,6 +259,24 @@
       object-fit:cover;
       background:#fff;
     }
+    /* 사진이 두 장이면 좌우로 넘겨 본다 */
+    .optCanvas.slides{
+      display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;
+    }
+    .optCanvas.slides::-webkit-scrollbar{ display:none; }
+    .optCanvas.slides img{
+      position:relative; inset:auto; flex:0 0 100%; scroll-snap-align:start;
+    }
+    .slideNav{
+      position:absolute; top:50%; transform:translateY(-50%);
+      width:28px; height:28px; border-radius:999px; border:0;
+      background:rgba(255,255,255,.85); font-weight:900; cursor:pointer; z-index:2;
+    }
+    .slideNav.prev{ left:8px; } .slideNav.next{ right:8px; }
+    .slideCount{
+      position:absolute; right:8px; bottom:8px; z-index:2;
+      background:rgba(0,0,0,.55); color:#fff; font-size:11px; padding:2px 8px; border-radius:999px;
+    }
     .optPlaceholder{
       position:absolute; inset:0;
       display:flex; align-items:center; justify-content:center;
@@ -1444,13 +1462,34 @@ stripe: "스트라이프",
         canvas.appendChild(ph);
       }
 
-      let canvas2 = null;
-      if(src2){
-        canvas2 = document.createElement("div");
-        canvas2.className = "optCanvas";
+      // 두 번째 사진이 있으면 같은 칸에서 좌우로 넘겨 본다
+      let frame = canvas;
+      if(src && src2){
+        canvas.classList.add("slides");
         const img2 = document.createElement("img");
         img2.src = src2;
-        canvas2.appendChild(img2);
+        canvas.appendChild(img2);
+        frame = document.createElement("div");
+        frame.style.position = "relative";
+        frame.appendChild(canvas);
+        const count = document.createElement("div");
+        count.className = "slideCount";
+        count.textContent = "1 / 2";
+        canvas.addEventListener("scroll", () => {
+          count.textContent = (Math.round(canvas.scrollLeft / canvas.clientWidth) + 1) + " / 2";
+        }, { passive:true });
+        [["prev", "‹", -1], ["next", "›", 1]].forEach(([cls, label, dir]) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "slideNav " + cls;
+          b.textContent = label;
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            canvas.scrollBy({ left: dir * canvas.clientWidth, behavior: "smooth" });
+          });
+          frame.appendChild(b);
+        });
+        frame.appendChild(count);
       }
 
       const tools = document.createElement("div");
@@ -1513,8 +1552,7 @@ stripe: "스트라이프",
       });
 
       card.appendChild(head);
-      card.appendChild(canvas);
-      if(canvas2) card.appendChild(canvas2);
+      card.appendChild(frame);
       card.appendChild(tools);
       grid.appendChild(card);
     });
