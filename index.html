@@ -134,7 +134,7 @@
       .row{ grid-template-columns:1fr; }
     }
 
-    input[type="text"], input[type="date"], textarea{
+    input[type="text"], input[type="email"], input[type="date"], textarea{
       width:100%;
       padding:11px 12px;
       border-radius:12px;
@@ -1309,6 +1309,8 @@ stripe: "스트라이프",
     mealTime: "lunch",
     groomName: "",
     brideName: "",
+    groomEmail: "",
+    brideEmail: "",
     gardenRoadDir: "",
     virginType: "",
     whiteRoad: "",
@@ -1656,6 +1658,20 @@ stripe: "스트라이프",
       r.appendChild(g);
       r.appendChild(b);
       names.appendChild(r);
+
+      // 이메일: 웨딩 시스템에 등록하고 가입(로그인) 링크를 보낸다
+      const er = document.createElement("div");
+      er.className = "row";
+      er.style.marginTop = "8px";
+      [["groomEmail", "신랑 이메일", "groom email"], ["brideEmail", "신부 이메일", "bride email"]].forEach(([k, ko, en]) => {
+        const e = document.createElement("input");
+        e.type = "email";
+        e.placeholder = state.uiLang === "ko" ? ko : en;
+        e.value = state[k] || "";
+        e.addEventListener("input", (ev) => { state[k] = ev.target.value.trim(); });
+        er.appendChild(e);
+      });
+      names.appendChild(er);
       left.appendChild(names);
 
       const grid = document.createElement("div");
@@ -2474,6 +2490,10 @@ stripe: "스트라이프",
       alert("예식일과 신랑·신부 이름을 먼저 입력해 주세요.");
       return;
     }
+    if([state.groomEmail, state.brideEmail].some((m) => m && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))){
+      alert("이메일 주소를 확인해 주세요.");
+      return;
+    }
     if(typeof html2canvas === "undefined" || !window.jspdf){
       alert("PDF 도구를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
       return;
@@ -2513,6 +2533,8 @@ stripe: "스트라이프",
         time: getSummaryTimeLabel(),
         groom: state.groomName,
         bride: state.brideName,
+        groomEmail: state.groomEmail || "",
+        brideEmail: state.brideEmail || "",
         basic: basic.map(([label, value]) => ({ label, value: asDisplay(value) })),
         selections: buildSelectionRowsForPdf().map(([label, value]) => ({ label, value: asDisplay(value) })),
         request: state.requestNote || "",
