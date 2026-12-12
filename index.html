@@ -221,6 +221,7 @@
       min-width:120px;
       text-transform:lowercase;
     }
+    .optHead .hint:empty{ min-width:0; }
     .radioDot{
       display:flex;
       align-items:center;
@@ -1469,11 +1470,11 @@ stripe: "스트라이프",
 
       const head = document.createElement("div");
       head.className = "optHead";
-      const showHintNextToLabel = !!o.hint && (stateKey === "flowerRoad" || stateKey === "bloomFruits" || stateKey === "archPlacement");
+      const showHintNextToLabel = !!o.hint && (stateKey === "flowerRoad" || stateKey === "bloomFruits" || stateKey === "archPlacement" || stateKey === "photo");
       const hintText = escapeHtml(translateHintValue(o.hint || ""));
       head.innerHTML = `
         <div class="label">
-          <div>${escapeHtml(translateSingleValue(o.tag || ""))}${o.price && o.price !== "-" ? `<br>${escapeHtml(o.price)}` : ""}</div>
+          <div>${escapeHtml(translateSingleValue(o.tag || ""))}</div>
           ${showHintNextToLabel ? `<div class="inlineHint">${hintText}</div>` : ""}
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
@@ -1594,8 +1595,7 @@ stripe: "스트라이프",
       });
 
       card.appendChild(head);
-      // 금액이 있는 옵션(촬영)은 금액을 제목에 붙이고 그림 칸은 두지 않는다
-      if(!o.price) card.appendChild(frame);
+      card.appendChild(frame);
       card.appendChild(tools);
       grid.appendChild(card);
     });
@@ -1948,10 +1948,10 @@ stripe: "스트라이프",
         stateKey: "photo",
         value: state.photo,
         options: [
-          { tag:"none", val:"photo_none", price:"-" },
-          { tag:"photo", val:"photo_only", price:"+4,000,000" },
-          { tag:"video", val:"video_only", price:"+5,000,000" },
-          { tag:"photo + video", val:"photo_video", price:"+9,000,000" }
+          { tag:"none", val:"photo_none" },
+          { tag:"photo", val:"photo_only", hint:"+4,000,000" },
+          { tag:"video", val:"video_only", hint:"+5,000,000" },
+          { tag:"photo + video", val:"photo_video", hint:"+9,000,000" }
         ],
         multi:false
       }));
