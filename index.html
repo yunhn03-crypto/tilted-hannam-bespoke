@@ -1495,6 +1495,9 @@ stripe: "스트라이프",
         const img = document.createElement("img");
         img.src = src;
         canvas.appendChild(img);
+      } else if(stateKey === "photo"){
+        // 촬영은 사진 없이 흰 칸으로 둔다
+        canvas.style.background = "#fff";
       } else {
         const ph = document.createElement("div");
         ph.className = "optPlaceholder";
