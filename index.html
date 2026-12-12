@@ -134,6 +134,8 @@
       .row{ grid-template-columns:1fr; }
     }
 
+    .row.dateRow{ grid-template-columns:1.2fr 1fr 1fr; }
+    .dateRow select{ min-width:0; padding:11px 8px; border-radius:12px; border:1px solid var(--line); font-size:14px; background:#fff; }
     input[type="text"], input[type="email"], input[type="date"], textarea{
       width:100%;
       padding:11px 12px;
@@ -219,6 +221,7 @@
       min-width:120px;
       text-transform:lowercase;
     }
+    .optHead .hint:empty{ min-width:0; }
     .radioDot{
       display:flex;
       align-items:center;
@@ -277,7 +280,6 @@
       position:absolute; right:8px; bottom:8px; z-index:2;
       background:rgba(0,0,0,.55); color:#fff; font-size:11px; padding:2px 8px; border-radius:999px;
     }
-    .optPlaceholder.optPrice{ color:var(--fg); font-size:20px; font-weight:900; }
     .optPlaceholder{
       position:absolute; inset:0;
       display:flex; align-items:center; justify-content:center;
@@ -1381,6 +1383,45 @@ stripe: "스트라이프",
     return q;
   }
 
+  // 예식일: 브라우저 날짜 칸은 기기 언어로만 나와서, 고른 언어로 보이는 연·월·일 선택으로 만든다 (값은 YYYY-MM-DD)
+  function renderDateSelect({ label, stateKey }){
+    const ko = state.uiLang === "ko";
+    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const [y0, m0, d0] = String(state[stateKey] || "").split("-");
+    const thisYear = new Date().getFullYear();
+    const q = document.createElement("div");
+    q.className = "q noMb";
+    q.innerHTML = `<div class="qtitle"><strong>${label}</strong><span></span></div><div class="row dateRow"></div>`;
+    const row = q.querySelector(".dateRow");
+    const make = (name, first, items) => {
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", name);
+      sel.innerHTML = `<option value="">${escapeHtml(first)}</option>` +
+        items.map(([v, t]) => `<option value="${v}">${escapeHtml(t)}</option>`).join("");
+      row.appendChild(sel);
+      return sel;
+    };
+    const pad = (n) => String(n).padStart(2, "0");
+    const years = [];
+    for(let y = thisYear; y <= thisYear + 3; y++) years.push([String(y), ko ? `${y}년` : String(y)]);
+    if(y0 && !years.some(([v]) => v === y0)) years.unshift([y0, ko ? `${y0}년` : y0]);
+    const ys = make(ko ? "연도" : "year", ko ? "연도" : "year", years);
+    const ms = make(ko ? "월" : "month", ko ? "월" : "month", MONTHS.map((t, i) => [pad(i + 1), ko ? `${i + 1}월` : t]));
+    const ds = make(ko ? "일" : "day", ko ? "일" : "day", Array.from({ length: 31 }, (_, i) => [pad(i + 1), ko ? `${i + 1}일` : String(i + 1)]));
+    ys.value = y0 || ""; ms.value = m0 || ""; ds.value = d0 || "";
+    const onChange = () => {
+      // 그 달에 없는 날(예: 2월 30일)은 고르지 못하게 비운다
+      if(ys.value && ms.value && ds.value){
+        const last = new Date(Number(ys.value), Number(ms.value), 0).getDate();
+        if(Number(ds.value) > last) ds.value = "";
+      }
+      state[stateKey] = ys.value && ms.value && ds.value ? `${ys.value}-${ms.value}-${ds.value}` : "";
+      updateLiveSummary();
+    };
+    [ys, ms, ds].forEach((sel) => sel.addEventListener("change", onChange));
+    return q;
+  }
+
   function renderTextarea({ label, stateKey, placeholder="", note="" }){
     const q = document.createElement("div");
     q.className = "q noMb";
@@ -1429,7 +1470,7 @@ stripe: "스트라이프",
 
       const head = document.createElement("div");
       head.className = "optHead";
-      const showHintNextToLabel = !!o.hint && (stateKey === "flowerRoad" || stateKey === "bloomFruits" || stateKey === "archPlacement");
+      const showHintNextToLabel = !!o.hint && (stateKey === "flowerRoad" || stateKey === "bloomFruits" || stateKey === "archPlacement" || stateKey === "photo");
       const hintText = escapeHtml(translateHintValue(o.hint || ""));
       head.innerHTML = `
         <div class="label">
@@ -1450,17 +1491,13 @@ stripe: "스트라이프",
 
       // 두 번째 사진이 있으면 첫 사진 아래에 한 장 더 보여 준다 (예: bloomFruits|o|2)
       const src2 = normalizeDisplayImageUrl(getOptionImageSrc(k + "|2"));
-      if(o.price){
-        // 사진 대신 금액을 보여 준다 (촬영)
-        const pr = document.createElement("div");
-        pr.className = "optPlaceholder optPrice";
-        pr.textContent = o.price;
-        canvas.style.background = "#fff";
-        canvas.appendChild(pr);
-      } else if(src){
+      if(src){
         const img = document.createElement("img");
         img.src = src;
         canvas.appendChild(img);
+      } else if(stateKey === "photo"){
+        // 촬영은 사진 없이 흰 칸으로 둔다
+        canvas.style.background = "#fff";
       } else {
         const ph = document.createElement("div");
         ph.className = "optPlaceholder";
@@ -1599,7 +1636,7 @@ stripe: "스트라이프",
 
     if(key === "start"){
       const left = document.createElement("div");
-      left.appendChild(renderTextInput({ label:getWeddingDateLabel(), stateKey:"weddingDate", type:"date" }));
+      left.appendChild(renderDateSelect({ label:getWeddingDateLabel(), stateKey:"weddingDate" }));
 
       const meal = document.createElement("div");
       meal.className = "q noMb";
@@ -1914,10 +1951,10 @@ stripe: "스트라이프",
         stateKey: "photo",
         value: state.photo,
         options: [
-          { tag:"none", val:"photo_none", price:"-" },
-          { tag:"photo", val:"photo_only", price:"+4,000,000" },
-          { tag:"video", val:"video_only", price:"+5,000,000" },
-          { tag:"photo + video", val:"photo_video", price:"+9,000,000" }
+          { tag:"none", val:"photo_none" },
+          { tag:"photo", val:"photo_only", hint:"+4,000,000" },
+          { tag:"video", val:"video_only", hint:"+5,000,000" },
+          { tag:"all", val:"photo_video", hint:"+9,000,000" }
         ],
         multi:false
       }));
